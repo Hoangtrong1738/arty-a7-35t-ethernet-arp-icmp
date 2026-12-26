@@ -27,12 +27,14 @@ Thiết kế mạch phần cứng Ethernet **100BASE-TX (MII)** bằng **100% Ve
 
 ![Lưu đồ máy trạng thái FSM và CDC](docs/images/fsm_flow.png)
 
+![Cấu trúc đóng gói khung Ethernet IEEE 802.3 cho ARP và ICMP](docs/images/encapsulation.png)
+
 ---
 
 ## 2. Cấu trúc thư mục dự án
 
 ```text
-arty-a7-35t-ethernet-arp-icmp-rtl/
+arty-a7-35t-ethernet-arp-icmp/
 ├── README.md                                            # Tài liệu mô tả dự án, kiến trúc, kết quả & hướng dẫn chạy
 ├── .gitignore                                           # Loại trừ file rác build Vivado/XSIM/Word
 ├── rtl/                                                 # 100% mã nguồn phần cứng thuần Verilog (0 IP có sẵn)
@@ -77,11 +79,17 @@ Chạy hoàn tất `49.300 ns` với đồng hồ RX/TX cố tình lệch pha `7
 - `[PASS] TEST 2: ICMP Echo Reply 74B + CRC32 + IP Checksum + ICMP Checksum ALL OK!`
 - `[PASS] TEST 3: Corrupted CRC frame cleanly dropped!`
 
-![Dạng sóng mô phỏng Vivado XSIM](docs/images/xsim_wave.png)
+![Dạng sóng mô phỏng chi tiết trên Vivado XSIM 0–1000 ns](docs/images/xsim_vivado_color.png)
+
+![Dạng sóng mô phỏng toàn bộ 49.300 ns trên Vivado XSIM](docs/images/xsim_wave.png)
 
 ### 4.2. Thực nghiệm `ping 192.168.1.10` và bắt gói Wireshark
 - **Cấu hình mạng:** FPGA IP `192.168.1.10` (`MAC 00:0A:35:00:01:02`) ↔ PC IP tĩnh `192.168.1.100 / 24`.
 - **Kết quả Ping PowerShell:** `4/4` gói thành công (`0% loss`), `Minimum = 0ms, Maximum = 0ms, Average = 0ms`, `TTL=64`.
+
+<p align="center">
+  <img src="docs/images/hardware_setup.jpg" alt="Mô hình đấu nối phần cứng thực tế Arty A7-35T" width="420" />
+</p>
 
 ![Kết quả Ping trên PowerShell](docs/images/ping_result.png)
 
