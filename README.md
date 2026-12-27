@@ -11,6 +11,20 @@ Thiết kế mạch phần cứng Ethernet **100BASE-TX (MII)** bằng **100% Ve
 
 ---
 
+## Video Demo Thực Nghiệm
+
+<p align="center">
+  <a href="https://youtu.be/i2tXdJ_OvyY" target="_blank">
+    <img src="docs/images/demo_video_thumb.png" alt="Xem Video Demo trên YouTube" width="720" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/i2tXdJ_OvyY"><b>Bấm vào ảnh trên hoặc vào đây để xem Video Demo trực tiếp trên YouTube (https://youtu.be/i2tXdJ_OvyY)</b></a>
+</p>
+
+---
+
 ## 1. Kiến trúc phần cứng thuần RTL (`rtl/`)
 
 ![Kiến trúc phần cứng thuần RTL](docs/images/rtl_arch.png)
@@ -50,7 +64,7 @@ arty-a7-35t-ethernet-arp-icmp/
 ├── prebuilt/
 │   └── arty_eth_top.bit                                 # File bitstream dựng sẵn nạp trực tiếp lên Arty A7-35T
 └── docs/
-    ├── Bao_Cao_TTCS2_Ethernet_RTL_ArtyA7_35T_v2.docx    # Báo cáo hoàn chỉnh chuẩn Học viện Kỹ thuật Mật mã
+    ├── thực tập cơ sở.pdf                               # Báo cáo hoàn chỉnh bản PDF (biên dịch từ LaTeX)
     └── images/                                          # Sơ đồ kiến trúc, FSM, dạng sóng XSIM, ảnh Ping & Wireshark
 ```
 
@@ -99,6 +113,17 @@ Chạy hoàn tất `49.300 ns` với đồng hồ RX/TX cố tình lệch pha `7
 
 ![Kết quả bắt gói ARP và ICMP trên Wireshark](docs/images/wireshark_arp_icmp.png)
 
+### 4.3. Giải mã chi tiết khung vật lý (Frame 2) & kiểm chứng lọc gói ARP
+Hai ảnh dưới đây trình bày chi tiết các trường giải mã của khung **ARP Probe (`Frame 2`, 42 bytes, `Target IP = 192.168.1.100`)** do Windows tự phát ra khi thiết lập giao diện mạng `Ethernet 3`:
+
+- **Thông tin khung vật lý (`Frame 2`):** Đóng gói chuẩn `Ethernet (1)`, tổng `42 bytes (336 bits)`, ngăn xếp giao thức `eth:ethertype:arp`.
+- **Tiêu đề Ethernet II & bản tin ARP:** `Destination = Broadcast (ff:ff:ff:ff:ff:ff)`, `Type = ARP (0x0806)`, `Hardware type = Ethernet (1)`, `Protocol type = IPv4 (0x0800)`, `Hardware size = 6`, `Protocol size = 4`, `Opcode = request (1)`.
+- **Ý nghĩa kiểm chứng phần cứng RTL:** Tuy toàn bộ các trường tiêu đề Ethernet và ARP đều khớp với điều kiện giải mã trong [`rtl/eth_arp_icmp.v`](rtl/eth_arp_icmp.v), nhưng do `Target IP address = 192.168.1.100 ≠ 192.168.1.10` (`FPGA_IP`), bộ lọc `is_valid_arp` đã **bỏ qua chuẩn xác và không phát trả gói ARP Reply nhầm**. Trong khi đó, khi PC hỏi đúng `192.168.1.10` (`No. 93 → 94`) và gửi Ping (`No. 95 → 96`, `98 → 99`, `123 → 124`, `139 → 140`), Wireshark nhận dạng đúng hãng `Xilinx_00:01:02` và ghép cặp hoàn hảo `(reply in 96) / (request in 95)` — chứng minh **CRC-32, IPv4 Checksum và ICMP Checksum** do mạch RTL tự tính đều hợp lệ 100%.
+
+![Chi tiết thông tin khung vật lý Frame 2 trên Wireshark](docs/images/wireshark_frame2.png)
+
+![Giải mã chi tiết tiêu đề Ethernet II và các trường bản tin ARP trên Wireshark](docs/images/wireshark_arp_detail.png)
+
 ---
 
 ## 5. Hướng dẫn chạy nhanh & Đèn LED trạng thái
@@ -116,4 +141,4 @@ Chạy hoàn tất `49.300 ns` với đồng hồ RX/TX cố tình lệch pha `7
 ---
 
 ## 6. Báo cáo chi tiết
-- Báo cáo đầy đủ chuẩn mẫu Học viện Kỹ thuật Mật mã: [`docs/Bao_Cao_TTCS2_Ethernet_RTL_ArtyA7_35T_v2.docx`](docs/Bao_Cao_TTCS2_Ethernet_RTL_ArtyA7_35T_v2.docx)
+- Báo cáo đầy đủ bản PDF chuẩn mẫu Học viện Kỹ thuật Mật mã (xem trực tiếp trên GitHub): [`docs/thực tập cơ sở.pdf`](<docs/thực tập cơ sở.pdf>)
